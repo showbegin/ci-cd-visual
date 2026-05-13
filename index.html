@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Release Management Strategies</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 60px;
+        }
+        h1 {
+            font-size: 42px;
+            margin: 0 0 16px 0;
+            font-weight: 700;
+        }
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+        .problem-statement {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 48px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        .problem-statement h2 {
+            margin: 0 0 16px 0;
+            color: #333;
+            font-size: 24px;
+        }
+        .problem-statement p {
+            color: #666;
+            line-height: 1.8;
+            margin: 0 0 12px 0;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+            margin-bottom: 48px;
+        }
+        .option-card {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .option-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+        }
+        .option-card h3 {
+            margin: 0 0 12px 0;
+            font-size: 22px;
+            color: #333;
+        }
+        .option-card .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+        .badge.current { background: #E3F2FD; color: #1565C0; }
+        .badge.option1 { background: #FFF3E0; color: #E65100; }
+        .badge.option2 { background: #F3E5F5; color: #6A1B9A; }
+        .option-card p {
+            color: #666;
+            line-height: 1.6;
+            margin: 0 0 16px 0;
+            font-size: 14px;
+        }
+        .option-card .features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .option-card .features li {
+            padding: 6px 0;
+            color: #555;
+            font-size: 13px;
+        }
+        .option-card .features li:before {
+            content: "✓ ";
+            color: #4CAF50;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .comparison {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            margin-bottom: 48px;
+        }
+        .comparison h2 {
+            margin: 0 0 24px 0;
+            color: #333;
+            font-size: 24px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+        }
+        td {
+            color: #666;
+            font-size: 13px;
+        }
+        .recommendation {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        .recommendation h2 {
+            margin: 0 0 16px 0;
+            font-size: 24px;
+        }
+        .recommendation p {
+            line-height: 1.8;
+            margin: 0 0 12px 0;
+            opacity: 0.95;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔀 Release Management Strategies</h1>
+            <p class="subtitle">Compare different approaches for managing long-running features in a monorepo</p>
+        </header>
+
+        <div class="problem-statement">
+            <h2>The Challenge</h2>
+            <p>The <strong>batch merge workflow</strong> is the foundation for regular operations — handling small features, bug fixes, and improvements that complete within one sprint. This workflow works well and should remain the default.</p>
+            <p><strong>But what happens when a feature takes 3+ sprints to complete?</strong></p>
+            <p><strong>The dilemma:</strong> Long-running feature code sits in DEV for weeks, either blocking regular releases or forcing incomplete code into QA/PROD.</p>
+            <p><strong>The question:</strong> How do we handle long-running features while maintaining the regular weekly release cadence for everything else?</p>
+        </div>
+
+        <div class="options">
+            <a href="batch-merge.html" class="option-card">
+                <span class="badge current">Foundation Workflow</span>
+                <h3>Batch Merge Strategy</h3>
+                <p>The default workflow for regular operations. Weekly batch merges from DEV → QA → PROD. All sprint features move together through the pipeline.</p>
+                <ul class="features">
+                    <li>Simple workflow, easy to understand</li>
+                    <li>Weekly release cadence</li>
+                    <li>Test failures handled via revert MRs</li>
+                    <li>Best for features completing in 1 sprint</li>
+                </ul>
+            </a>
+
+            <a href="feature-flags.html" class="option-card">
+                <span class="badge option1">Long Feature Option 1</span>
+                <h3>Feature Flags</h3>
+                <p>For long-running features: All code continuously merges to production, but features are hidden behind runtime flags until ready.</p>
+                <ul class="features">
+                    <li>No branch divergence</li>
+                    <li>Early integration testing</li>
+                    <li>Gradual rollouts (canary releases)</li>
+                    <li>Best for UI features and experiments</li>
+                </ul>
+            </a>
+
+            <a href="feature-branch.html" class="option-card">
+                <span class="badge option2">Long Feature Option 2</span>
+                <h3>Feature Branch + STAGE</h3>
+                <p>For long-running features: Developed in isolated branches, deployed to dedicated STAGE environment until ready.</p>
+                <ul class="features">
+                    <li>Complete isolation from production</li>
+                    <li>Safe for architectural changes</li>
+                    <li>Easy to demo or abandon</li>
+                    <li>Best for breaking changes</li>
+                </ul>
+            </a>
+        </div>
+
+        <div class="comparison">
+            <h2>Quick Comparison</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Batch Merge</th>
+                        <th>Feature Flags</th>
+                        <th>Feature Branch + STAGE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Branch Sync</strong></td>
+                        <td>Weekly merges</td>
+                        <td>Continuous (no divergence)</td>
+                        <td>Manual merges (conflicts)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Integration Testing</strong></td>
+                        <td>Weekly in QA</td>
+                        <td>Continuous in all envs</td>
+                        <td>Late (at merge time)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Risk of Exposure</strong></td>
+                        <td>Low (tested before merge)</td>
+                        <td>Medium (flag misconfiguration)</td>
+                        <td>Low (isolated branch)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Infrastructure</strong></td>
+                        <td>DEV, QA, PROD</td>
+                        <td>DEV, QA, PROD + flag service</td>
+                        <td>DEV, QA, PROD + STAGE</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Multiple Long Features</strong></td>
+                        <td>N/A (short features only)</td>
+                        <td>Easy (separate flags)</td>
+                        <td>Hard (separate branches)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Best For</strong></td>
+                        <td>1-sprint features</td>
+                        <td>UI features, gradual rollouts</td>
+                        <td>Breaking changes, experiments</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="recommendation">
+            <h2>💡 Recommendation</h2>
+            <p><strong>Primary:</strong> Use <strong>Feature Flags</strong> for most long-running features. The monorepo structure makes branch conflicts expensive, and weekly releases require continuous integration.</p>
+            <p><strong>Fallback:</strong> Use <strong>Feature Branch + STAGE</strong> only for architectural changes that can't be hidden behind flags (database schema, API contracts). Limit to one feature branch at a time.</p>
+            <p><strong>Keep:</strong> <strong>Batch Merge</strong> as the default workflow for regular sprint work (features completing in 1-2 weeks).</p>
+        </div>
+
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px; padding: 32px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); margin-top: 48px; text-align: center;">
+            <h2 style="margin: 0 0 16px 0; font-size: 24px;">📊 Business User Presentation</h2>
+            <p style="line-height: 1.8; margin: 0 0 24px 0; opacity: 0.95;">View the non-technical presentation designed for business stakeholders</p>
+            <a href="/agile/index.html" style="display: inline-block; padding: 12px 32px; background: white; color: #667eea; text-decoration: none; border-radius: 8px; font-weight: 600; transition: transform 0.2s;">View Presentation →</a>
+        </div>
+    </div>
+</body>
+</html>

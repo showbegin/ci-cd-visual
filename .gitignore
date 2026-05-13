@@ -1,0 +1,11 @@
+node_modules/
+package-lock.json
+agile/node_modules/
+agile/dist/
+.DS_Store
+*.log
+*.gif
+frames/
+conversation
+selected.txt
+*.Zone.Identifier

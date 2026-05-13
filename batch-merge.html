@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch Merge Strategy</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 32px;
+        }
+        .header .back-link {
+            color: white;
+            text-decoration: none;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .header .back-link:hover {
+            opacity: 1;
+        }
+        .container {
+            max-width: 1432px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        #visualization {
+            display: block;
+            margin: 0 auto;
+        }
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 24px;
+            margin: 0 8px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background: #2196F3;
+            color: white;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        button:hover:not(:disabled) {
+            background: #1976D2;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* SVG styles */
+        .label {
+            font-size: 12px;
+            font-weight: 600;
+            fill: #333;
+        }
+        .label-small {
+            font-size: 10px;
+            fill: #555;
+        }
+        .week-label {
+            font-size: 14px;
+            font-weight: 600;
+            fill: #333;
+        }
+        .card {
+            fill: white;
+            stroke: #2196F3;
+            stroke-width: 2;
+        }
+        .commit {
+            fill: white;
+            stroke: #2196F3;
+            stroke-width: 3;
+        }
+        .deployment {
+            fill: #E8F5E9;
+            stroke: #4CAF50;
+            stroke-width: 2;
+        }
+        .deploy-text {
+            font-size: 11px;
+            font-weight: 600;
+            fill: #2E7D32;
+        }
+        .deploy-tasks {
+            font-size: 9px;
+            fill: #558B2F;
+        }
+        .arrow {
+            stroke: #333;
+            stroke-width: 2;
+            fill: none;
+        }
+        .arrow.animated {
+            stroke-dasharray: 5,5;
+            animation: dash 0.5s linear infinite;
+        }
+        @keyframes dash {
+            to { stroke-dashoffset: -10; }
+        }
+        .actor {
+            stroke: #333;
+            stroke-width: 2;
+            fill: none;
+        }
+        .actor-active {
+            stroke: #FF9800;
+            stroke-width: 3;
+        }
+        .actor-head-blink {
+            animation: blink 1s ease-in-out infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .context {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 32px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .context h2 {
+            color: #333;
+            margin: 0 0 16px 0;
+        }
+        .context h3 {
+            color: #555;
+            margin: 24px 0 12px 0;
+            font-size: 18px;
+        }
+        .context p, .context li {
+            color: #666;
+            line-height: 1.8;
+        }
+        .context ul {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Batch Merge Strategy — Weekly Release Cycle</h1>
+        <a href="index.html" class="back-link">← Back to comparison</a>
+    </div>
+    
+    <div class="container">
+        <svg id="visualization" width="1400" height="900"></svg>
+        <div class="controls">
+            <button id="startBtn">▶ Start Animation</button>
+            <button id="nextBtn">Next Step →</button>
+            <button id="resetBtn">↻ Reset</button>
+        </div>
+    </div>
+
+    <div class="context">
+        <h2>How Batch Merge Works</h2>
+        <p>The foundation workflow for regular operations. Features that complete within one sprint move through DEV → QA → PROD in weekly batch merges. All sprint work flows together through the pipeline.</p>
+
+        <h3>✅ Benefits</h3>
+        <ul>
+            <li><strong>Simple and predictable:</strong> Easy to understand, everyone knows the weekly cadence</li>
+            <li><strong>Minimal branch divergence:</strong> Weekly merges keep environments in sync</li>
+            <li><strong>Clear testing phases:</strong> Analyst tests in DEV, business tests in QA</li>
+            <li><strong>Controlled releases:</strong> All cards must be approved or reverted before production</li>
+            <li><strong>Traceable history:</strong> Revert MRs create clear audit trail for failures</li>
+        </ul>
+
+        <h3>⚠️ Limitations</h3>
+        <ul>
+            <li><strong>All-or-nothing merges:</strong> All sprint work moves together, can't release individual features</li>
+            <li><strong>Revert overhead:</strong> Failed features require revert MR and re-enter next cycle</li>
+            <li><strong>Blocking releases:</strong> One failed feature can delay entire sprint release</li>
+            <li><strong>Not suitable for long features:</strong> Features taking 3+ sprints block the pipeline</li>
+        </ul>
+
+        <h3>🔄 Key Workflow Points</h3>
+        <ul>
+            <li><strong>DEV environment:</strong> Analyst tests features immediately as they're deployed</li>
+            <li><strong>Weekly DEV → QA merge:</strong> All tested features move to QA environment together</li>
+            <li><strong>QA environment:</strong> Business performs UAT, analyst verifies integration</li>
+            <li><strong>Test failures:</strong> Revert MR removes failed code, card returns to In Progress</li>
+            <li><strong>Release gate:</strong> QA → PROD merge only when all cards approved or reverted</li>
+            <li><strong>Merge order:</strong> DEV → QA blocked until QA → PROD completes (prevents mixing cycles)</li>
+        </ul>
+
+        <h3>🎯 Best For</h3>
+        <ul>
+            <li>Bug fixes and small improvements (complete in days)</li>
+            <li>Features that complete within 1-2 sprints</li>
+            <li>Teams with predictable sprint velocity</li>
+            <li>Organizations requiring clear release approval gates</li>
+        </ul>
+
+        <h3>⚡ When to Use Alternatives</h3>
+        <ul>
+            <li><strong>Feature Flags:</strong> When feature takes 3+ sprints and can be hidden behind runtime flag</li>
+            <li><strong>Feature Branch + STAGE:</strong> When feature requires architectural changes (database schema, API contracts)</li>
+        </ul>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="batch-merge.js"></script>
+</body>
+</html>

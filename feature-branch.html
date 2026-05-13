@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feature Branch + STAGE Strategy</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 32px;
+        }
+        .header .back-link {
+            color: white;
+            text-decoration: none;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .header .back-link:hover {
+            opacity: 1;
+        }
+        .container {
+            max-width: 1432px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        #visualization {
+            display: block;
+            margin: 0 auto;
+        }
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 24px;
+            margin: 0 8px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background: #2196F3;
+            color: white;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        button:hover:not(:disabled) {
+            background: #1976D2;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* SVG styles */
+        .label {
+            font-size: 12px;
+            font-weight: 600;
+            fill: #333;
+        }
+        .label-small {
+            font-size: 10px;
+            fill: #555;
+        }
+        .week-label {
+            font-size: 14px;
+            font-weight: 600;
+            fill: #333;
+        }
+        .card {
+            fill: white;
+            stroke: #2196F3;
+            stroke-width: 2;
+        }
+        .commit {
+            fill: white;
+            stroke: #2196F3;
+            stroke-width: 3;
+        }
+        .deployment {
+            fill: #E8F5E9;
+            stroke: #4CAF50;
+            stroke-width: 2;
+        }
+        .deploy-text {
+            font-size: 11px;
+            font-weight: 600;
+            fill: #2E7D32;
+        }
+        .deploy-tasks {
+            font-size: 9px;
+            fill: #558B2F;
+        }
+        .arrow {
+            stroke: #333;
+            stroke-width: 2;
+            fill: none;
+        }
+        .arrow.animated {
+            stroke-dasharray: 5,5;
+            animation: dash 0.5s linear infinite;
+        }
+        @keyframes dash {
+            to { stroke-dashoffset: -10; }
+        }
+        .actor {
+            stroke: #333;
+            stroke-width: 2;
+            fill: none;
+        }
+        .actor-active {
+            stroke: #FF9800;
+            stroke-width: 3;
+        }
+        .context {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 32px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .context h2 {
+            color: #333;
+            margin: 0 0 16px 0;
+        }
+        .context h3 {
+            color: #555;
+            margin: 24px 0 12px 0;
+            font-size: 18px;
+        }
+        .context p, .context li {
+            color: #666;
+            line-height: 1.8;
+        }
+        .context ul {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Feature Branch + STAGE Strategy — Isolated Development</h1>
+        <a href="index.html" class="back-link">← Back to comparison</a>
+    </div>
+    
+    <div class="container">
+        <svg id="visualization" width="1400" height="900"></svg>
+        <div class="controls">
+            <button id="startBtn">▶ Start Animation</button>
+            <button id="nextBtn">Next Step →</button>
+            <button id="resetBtn">↻ Reset</button>
+        </div>
+    </div>
+
+    <div class="context">
+        <h2>How Feature Branches Work</h2>
+        <p>Long-running features are developed in separate branches and deployed to a dedicated STAGE environment. When ready, the feature branch merges to DEV and flows through the normal pipeline.</p>
+
+        <h3>✅ Benefits</h3>
+        <ul>
+            <li><strong>Complete isolation:</strong> No risk to production code or regular releases</li>
+            <li><strong>Safe experimentation:</strong> Can demo incomplete features to stakeholders</li>
+            <li><strong>Easy to abandon:</strong> Just delete the branch if feature is cancelled</li>
+            <li><strong>No flag logic:</strong> Cleaner codebase, no runtime conditionals</li>
+            <li><strong>Multiple teams:</strong> Different teams can work on different long features independently</li>
+        </ul>
+
+        <h3>⚠️ Risks</h3>
+        <ul>
+            <li><strong>Branch divergence:</strong> Merge conflicts accumulate over time (especially in monorepo)</li>
+            <li><strong>Late integration:</strong> Issues discovered only when merging to DEV after weeks/months</li>
+            <li><strong>Multiple features problem:</strong> If Feature A and B both in STAGE, can't release just one</li>
+            <li><strong>Infrastructure cost:</strong> STAGE environment = another AWS account + EKS cluster</li>
+            <li><strong>Environment drift:</strong> STAGE may differ from PROD (data, config, versions)</li>
+        </ul>
+
+        <h3>🛡️ Mitigation Strategies</h3>
+        <ul>
+            <li>Merge DEV → feature branch weekly to keep divergence under 1 week</li>
+            <li>Limit to one feature branch at a time in STAGE</li>
+            <li>Use feature flags for multiple concurrent long features</li>
+            <li>Automated conflict detection (CI job that attempts merge daily)</li>
+            <li>STAGE environment parity with PROD (same data snapshots, config)</li>
+        </ul>
+
+        <h3>🎯 Best For</h3>
+        <ul>
+            <li>Architectural changes (database schema migrations, API breaking changes)</li>
+            <li>Features requiring extensive refactoring across many services</li>
+            <li>Experiments that might be cancelled (don't want code in main branch)</li>
+            <li>Teams with strong Git discipline and conflict resolution skills</li>
+        </ul>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="feature-branch.js"></script>
+</body>
+</html>

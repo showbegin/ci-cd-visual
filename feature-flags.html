@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feature Flags Strategy</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 32px;
+        }
+        .header .back-link {
+            color: white;
+            text-decoration: none;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .header .back-link:hover {
+            opacity: 1;
+        }
+        .container {
+            max-width: 1432px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        #visualization {
+            display: block;
+            margin: 0 auto;
+        }
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 24px;
+            margin: 0 8px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background: #2196F3;
+            color: white;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        button:hover:not(:disabled) {
+            background: #1976D2;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* SVG styles */
+        .label {
+            font-size: 12px;
+            font-weight: 600;
+            fill: #333;
+        }
+        .label-small {
+            font-size: 10px;
+            fill: #555;
+        }
+        .week-label {
+            font-size: 14px;
+            font-weight: 600;
+            fill: #333;
+        }
+        .card {
+            fill: white;
+            stroke: #2196F3;
+            stroke-width: 2;
+        }
+        .commit {
+            fill: white;
+            stroke: #2196F3;
+            stroke-width: 3;
+        }
+        .deployment {
+            fill: #E8F5E9;
+            stroke: #4CAF50;
+            stroke-width: 2;
+        }
+        .deploy-text {
+            font-size: 11px;
+            font-weight: 600;
+            fill: #2E7D32;
+        }
+        .deploy-tasks {
+            font-size: 9px;
+            fill: #558B2F;
+        }
+        .arrow {
+            stroke: #333;
+            stroke-width: 2;
+            fill: none;
+        }
+        .arrow.animated {
+            stroke-dasharray: 5,5;
+            animation: dash 0.5s linear infinite;
+        }
+        @keyframes dash {
+            to { stroke-dashoffset: -10; }
+        }
+        .actor {
+            stroke: #333;
+            stroke-width: 2;
+            fill: none;
+        }
+        .actor-active {
+            stroke: #FF9800;
+            stroke-width: 3;
+        }
+        .context {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 32px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .context h2 {
+            color: #333;
+            margin: 0 0 16px 0;
+        }
+        .context h3 {
+            color: #555;
+            margin: 24px 0 12px 0;
+            font-size: 18px;
+        }
+        .context p, .context li {
+            color: #666;
+            line-height: 1.8;
+        }
+        .context ul {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Feature Flags Strategy — Trunk-Based Development</h1>
+        <a href="index.html" class="back-link">← Back to comparison</a>
+    </div>
+    
+    <div class="container">
+        <svg id="visualization" width="1400" height="900"></svg>
+        <div class="controls">
+            <button id="startBtn">▶ Start Animation</button>
+            <button id="nextBtn">Next Step →</button>
+            <button id="resetBtn">↻ Reset</button>
+        </div>
+    </div>
+
+    <div class="context">
+        <h2>How Feature Flags Work</h2>
+        <p>All code (including incomplete features) continuously merges through DEV → QA → PROD. Long-running features are hidden behind runtime flags and enabled only when ready.</p>
+
+        <h3>✅ Benefits</h3>
+        <ul>
+            <li><strong>No branch divergence:</strong> Code always synced across environments</li>
+            <li><strong>Early integration:</strong> Features tested in real production environment (just hidden)</li>
+            <li><strong>Simple deployment:</strong> Just flip a flag, no merge conflicts</li>
+            <li><strong>Gradual rollouts:</strong> Enable for 10% → 50% → 100% of users (canary releases)</li>
+            <li><strong>Easy rollback:</strong> Disable flag if issues found, no code deployment needed</li>
+        </ul>
+
+        <h3>⚠️ Risks</h3>
+        <ul>
+            <li><strong>Accidental exposure:</strong> Flag misconfiguration could show incomplete feature</li>
+            <li><strong>Hidden bugs:</strong> Code runs even when hidden, can affect performance/stability</li>
+            <li><strong>Dead code:</strong> Flags accumulate if not cleaned up after release</li>
+            <li><strong>Testing complexity:</strong> Need to test both flag ON and OFF states</li>
+        </ul>
+
+        <h3>🛡️ Mitigation Strategies</h3>
+        <ul>
+            <li>Use feature flag service (LaunchDarkly, Unleash, AWS AppConfig) with environment-specific defaults</li>
+            <li>Flags default to OFF in PROD, explicitly enabled per environment</li>
+            <li>Automated tests run with flags both ON and OFF</li>
+            <li>Flag cleanup policy: remove within 2 sprints of release</li>
+            <li>Code review checklist: "Is flag condition correct? Is flag documented?"</li>
+        </ul>
+
+        <h3>🎯 Best For</h3>
+        <ul>
+            <li>UI features that can be hidden from users</li>
+            <li>Features requiring production data for realistic testing</li>
+            <li>Gradual rollouts and A/B testing</li>
+            <li>Teams comfortable with trunk-based development</li>
+        </ul>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="feature-flags.js"></script>
+</body>
+</html>

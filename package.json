@@ -1,0 +1,8 @@
+{
+  "name": "ci-cd-visual",
+  "description": "Interactive D3.js visualizations comparing release management strategies",
+  "private": true,
+  "scripts": {
+    "serve": "npx http-server -p 8000"
+  }
+}
