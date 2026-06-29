@@ -2,17 +2,18 @@
 
 Interactive D3.js visualizations comparing release management strategies for a monorepo with multiple services. Built to support decision-making around how to handle regular sprint work vs. long-running features.
 
-**Live demo:** https://cicd-demo.example.com
+**Live demo:** https://cicd-demo.ganibek.com
 
 ## What's Inside
 
-Three animated visualizations showing different approaches to release management:
+Four animated visualizations showing different approaches to release management:
 
 | Strategy | Description | Best For |
 |----------|-------------|----------|
 | **Batch Merge** | Weekly DEV → QA → PROD merges | Bug fixes, 1-sprint features |
 | **Feature Flags** | Code merges continuously, features hidden behind flags | Long features (3+ sprints) |
 | **Feature Branch + STAGE** | Isolated branch with dedicated environment | Architectural changes |
+| **Polyrepo (Independent Release)** | Each service in its own repo, shipped when ready | Decoupled services, separate teams |
 
 Each visualization shows:
 - Jira board pipeline (card transitions through columns)
@@ -36,6 +37,7 @@ npx http-server -p 8000
 ├── batch-merge.html/.js    # Batch merge workflow visualization
 ├── feature-flags.html/.js  # Feature flags workflow visualization
 ├── feature-branch.html/.js # Feature branch + STAGE visualization
+├── polyrepo.html/.js       # Polyrepo independent-release visualization
 ├── agile/                  # Business stakeholder presentation (Slidev)
 │   ├── slides.md           # Presentation content
 │   └── package.json        # Slidev dependencies
@@ -51,17 +53,17 @@ npx http-server -p 8000
 - **D3.js v7** — SVG rendering and animation (loaded from CDN)
 - **Plain HTML/CSS/JS** — no build step, no framework
 - **Slidev** — business presentation (in `agile/` directory)
-- **AWS** — S3 + CloudFront + Route53 + ACM for hosting
+- **AWS** — private S3 + CloudFront + ACM + Route53 (HTTPS; within the free tier)
 
 ## Deployment
 
-Deployed as a static site to AWS:
+Deployed as a static site to AWS via **private S3 + CloudFront + ACM** (HTTPS, within the free tier):
 
 ```bash
-./deploy.sh
+AWS_PROFILE=personal ./deploy.sh
 ```
 
-See [DEPLOY.md](DEPLOY.md) for details. Infrastructure is defined in `cloudformation.yaml`.
+Served over HTTPS at `https://cicd-demo.ganibek.com`. See [DEPLOY.md](DEPLOY.md) for details. Infrastructure is defined in `cloudformation.yaml`.
 
 ## Context
 

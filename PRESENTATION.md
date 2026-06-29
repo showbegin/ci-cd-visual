@@ -5,7 +5,7 @@
 A non-technical Slidev presentation for business users explaining the new release management approach.
 
 **Location:** `/agile/` directory  
-**Live URL:** https://cicd-demo.example.com/agile/
+**Live URL:** https://cicd-demo.ganibek.com/agile/
 
 ## Presentation Content
 
@@ -126,6 +126,6 @@ Available themes: https://sli.dev/resources/theme-gallery
 
 ## Live URL
 
-**https://cicd-demo.example.com/agile/index.html**
+**https://cicd-demo.ganibek.com/agile/index.html**
 
 **Note:** CloudFront doesn't support default directory indexes for subdirectories. The presentation must be accessed via the full path `/agile/index.html` rather than `/agile/`.

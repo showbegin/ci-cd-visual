@@ -40,4 +40,4 @@ This builds the presentation and uploads it to S3 at `/agile/` path.
 
 ## Live URL
 
-https://cicd-demo.example.com/agile/index.html
+https://cicd-demo.ganibek.com/agile/index.html

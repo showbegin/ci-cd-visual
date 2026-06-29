@@ -12,7 +12,7 @@ const timelineSection = { x: 20, y: 20, width: 1360, height: 50 };
 const colW = 108;
 const jiraColumns = [
     { name: "In Progress", x: 0, color: "#FFF3E0" },
-    { name: "QA", x: colW, color: "#E3F2FD" },
+    { name: "TEST", x: colW, color: "#E3F2FD" },
     { name: "UAT", x: colW * 2, color: "#F3E5F5" },
     { name: "Ready for", x: colW * 3, color: "#E8F5E9", sub: "Release" },
     { name: "Done", x: colW * 4, color: "#C8E6C9" }

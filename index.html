@@ -19,7 +19,7 @@
         header {
             text-align: center;
             color: white;
-            margin-bottom: 60px;
+            margin-bottom: 48px;
         }
         h1 {
             font-size: 42px;
@@ -47,6 +47,18 @@
             color: #666;
             line-height: 1.8;
             margin: 0 0 12px 0;
+        }
+        .section-title {
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 8px 0 6px 0;
+        }
+        .section-note {
+            color: rgba(255,255,255,0.92);
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0 0 24px 0;
         }
         .options {
             display: grid;
@@ -85,6 +97,7 @@
         .badge.current { background: #E3F2FD; color: #1565C0; }
         .badge.option1 { background: #FFF3E0; color: #E65100; }
         .badge.option2 { background: #F3E5F5; color: #6A1B9A; }
+        .badge.alt { background: #E0F2F1; color: #00695C; }
         .option-card p {
             color: #666;
             line-height: 1.6;
@@ -149,10 +162,14 @@
             margin: 0 0 16px 0;
             font-size: 24px;
         }
+        .recommendation h3 {
+            margin: 20px 0 8px 0;
+            font-size: 17px;
+        }
         .recommendation p {
             line-height: 1.8;
-            margin: 0 0 12px 0;
-            opacity: 0.95;
+            margin: 0 0 10px 0;
+            opacity: 0.97;
         }
     </style>
 </head>
@@ -160,102 +177,156 @@
     <div class="container">
         <header>
             <h1>🔀 Release Management Strategies</h1>
-            <p class="subtitle">Compare different approaches for managing long-running features in a monorepo</p>
+            <p class="subtitle">Two decisions, not one — first how you structure repos &amp; releases, then how you handle long-running features within that.</p>
         </header>
 
         <div class="problem-statement">
-            <h2>The Challenge</h2>
-            <p>The <strong>batch merge workflow</strong> is the foundation for regular operations — handling small features, bug fixes, and improvements that complete within one sprint. This workflow works well and should remain the default.</p>
-            <p><strong>But what happens when a feature takes 3+ sprints to complete?</strong></p>
-            <p><strong>The dilemma:</strong> Long-running feature code sits in DEV for weeks, either blocking regular releases or forcing incomplete code into QA/PROD.</p>
-            <p><strong>The question:</strong> How do we handle long-running features while maintaining the regular weekly release cadence for everything else?</p>
+            <h2>Two decisions, not one</h2>
+            <p><strong>Decision 1 — Release strategy.</strong> Do your services live in one repo and ship together (<strong>Monorepo / Batch Release</strong>), or in separate repos that ship independently (<strong>Polyrepo / Independent Release</strong>)? These are <strong>alternatives — you pick one</strong>. Your service coupling and team structure decide it, not preference.</p>
+            <p><strong>Decision 2 — Long-running features.</strong> Whichever strategy you picked, a feature that takes 3+ sprints still can't sit half-done in the pipeline. <strong>Feature Flags</strong> and <strong>Feature Branch + STAGE</strong> are the two techniques that solve this — and they <strong>work with either release strategy</strong>. They're complementary, not competing.</p>
         </div>
 
+        <h2 class="section-title">① Release strategy — pick one</h2>
+        <p class="section-note">Batch Release (monorepo) and Independent Release (polyrepo) are mutually exclusive structural choices.</p>
         <div class="options">
             <a href="batch-merge.html" class="option-card">
-                <span class="badge current">Foundation Workflow</span>
-                <h3>Batch Merge Strategy</h3>
-                <p>The default workflow for regular operations. Weekly batch merges from DEV → QA → PROD. All sprint features move together through the pipeline.</p>
+                <span class="badge current">Release strategy · alternative</span>
+                <h3>Monorepo — Batch Release</h3>
+                <p>All services live in one repo and move through DEV → QA → PROD as coordinated batches. Environment branches are synced by merge, not cherry-pick.</p>
                 <ul class="features">
-                    <li>Simple workflow, easy to understand</li>
-                    <li>Weekly release cadence</li>
-                    <li>Test failures handled via revert MRs</li>
-                    <li>Best for features completing in 1 sprint</li>
+                    <li>Atomic cross-service changes</li>
+                    <li>No branch / version drift between environments</li>
+                    <li>Coordinated release window (whole team)</li>
+                    <li>Best for small platform teams &amp; coupled services</li>
                 </ul>
             </a>
 
+            <a href="polyrepo.html" class="option-card">
+                <span class="badge alt">Release strategy · alternative</span>
+                <h3>Polyrepo — Independent Release</h3>
+                <p>Each service in its own repo with its own pipeline, shipped independently the moment its feature is ready — no shared batch window.</p>
+                <ul class="features">
+                    <li>Independent per-service deploys</li>
+                    <li>One service failing blocks no others</li>
+                    <li>Team autonomy, small blast radius</li>
+                    <li>Cost: backward-compatible contracts + version skew</li>
+                </ul>
+            </a>
+        </div>
+
+        <h2 class="section-title">② Handling long-running features — works with either</h2>
+        <p class="section-note">A feature that spans 3+ sprints needs one of these techniques. Both layer on top of whichever release strategy you picked above.</p>
+        <div class="options">
             <a href="feature-flags.html" class="option-card">
-                <span class="badge option1">Long Feature Option 1</span>
+                <span class="badge option1">Complementary technique</span>
                 <h3>Feature Flags</h3>
-                <p>For long-running features: All code continuously merges to production, but features are hidden behind runtime flags until ready.</p>
+                <p>Code merges continuously; the unfinished feature is hidden behind a runtime flag until it's ready.</p>
                 <ul class="features">
                     <li>No branch divergence</li>
-                    <li>Early integration testing</li>
+                    <li>Early, continuous integration</li>
                     <li>Gradual rollouts (canary releases)</li>
                     <li>Best for UI features and experiments</li>
                 </ul>
             </a>
 
             <a href="feature-branch.html" class="option-card">
-                <span class="badge option2">Long Feature Option 2</span>
+                <span class="badge option2">Complementary technique</span>
                 <h3>Feature Branch + STAGE</h3>
-                <p>For long-running features: Developed in isolated branches, deployed to dedicated STAGE environment until ready.</p>
+                <p>The feature is developed in an isolated branch deployed to a dedicated STAGE environment until it's ready to integrate.</p>
                 <ul class="features">
                     <li>Complete isolation from production</li>
-                    <li>Safe for architectural changes</li>
+                    <li>Safe for architectural / breaking changes</li>
                     <li>Easy to demo or abandon</li>
-                    <li>Best for breaking changes</li>
+                    <li>Limit to one feature branch at a time</li>
                 </ul>
             </a>
         </div>
 
         <div class="comparison">
-            <h2>Quick Comparison</h2>
+            <h2>Comparison 1 — Release strategy (pick one)</h2>
             <table>
                 <thead>
                     <tr>
                         <th>Aspect</th>
-                        <th>Batch Merge</th>
+                        <th>Monorepo — Batch Release</th>
+                        <th>Polyrepo — Independent Release</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Unit of release</strong></td>
+                        <td>Coordinated batch — all services together</td>
+                        <td>Per service — each ships on its own</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cross-service change</strong></td>
+                        <td>Atomic — lands everywhere in one move</td>
+                        <td>Needs versioned, backward-compatible contracts</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Drift / version skew</strong></td>
+                        <td>Prevented by batch promotion</td>
+                        <td>Version skew is normal — a running matrix</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Failure blast radius</strong></td>
+                        <td>A failed feature can hold the batch</td>
+                        <td>Isolated to the one service</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Coordination cost</strong></td>
+                        <td>High — whole team, synced window</td>
+                        <td>Low — per-team autonomy</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Best for</strong></td>
+                        <td>Small platform team, coupled services</td>
+                        <td>Decoupled services, separate teams</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="comparison">
+            <h2>Comparison 2 — Long-feature technique (use with either strategy)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Aspect</th>
                         <th>Feature Flags</th>
                         <th>Feature Branch + STAGE</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td><strong>Branch Sync</strong></td>
-                        <td>Weekly merges</td>
-                        <td>Continuous (no divergence)</td>
-                        <td>Manual merges (conflicts)</td>
+                        <td><strong>Isolation</strong></td>
+                        <td>Runtime flag — code merged, hidden</td>
+                        <td>Separate branch + dedicated STAGE env</td>
                     </tr>
                     <tr>
-                        <td><strong>Integration Testing</strong></td>
-                        <td>Weekly in QA</td>
-                        <td>Continuous in all envs</td>
+                        <td><strong>Integration testing</strong></td>
+                        <td>Continuous (early)</td>
                         <td>Late (at merge time)</td>
                     </tr>
                     <tr>
-                        <td><strong>Risk of Exposure</strong></td>
-                        <td>Low (tested before merge)</td>
-                        <td>Medium (flag misconfiguration)</td>
-                        <td>Low (isolated branch)</td>
+                        <td><strong>Main risk</strong></td>
+                        <td>Flag misconfiguration</td>
+                        <td>Merge conflicts / divergence</td>
                     </tr>
                     <tr>
-                        <td><strong>Infrastructure</strong></td>
-                        <td>DEV, QA, PROD</td>
-                        <td>DEV, QA, PROD + flag service</td>
-                        <td>DEV, QA, PROD + STAGE</td>
+                        <td><strong>Multiple long features</strong></td>
+                        <td>Easy — separate flags</td>
+                        <td>Hard — separate branches</td>
                     </tr>
                     <tr>
-                        <td><strong>Multiple Long Features</strong></td>
-                        <td>N/A (short features only)</td>
-                        <td>Easy (separate flags)</td>
-                        <td>Hard (separate branches)</td>
+                        <td><strong>Extra infrastructure</strong></td>
+                        <td>Flag service</td>
+                        <td>STAGE environment</td>
                     </tr>
                     <tr>
-                        <td><strong>Best For</strong></td>
-                        <td>1-sprint features</td>
+                        <td><strong>Best for</strong></td>
                         <td>UI features, gradual rollouts</td>
-                        <td>Breaking changes, experiments</td>
+                        <td>Architectural / breaking changes</td>
                     </tr>
                 </tbody>
             </table>
@@ -263,15 +334,12 @@
 
         <div class="recommendation">
             <h2>💡 Recommendation</h2>
-            <p><strong>Primary:</strong> Use <strong>Feature Flags</strong> for most long-running features. The monorepo structure makes branch conflicts expensive, and weekly releases require continuous integration.</p>
-            <p><strong>Fallback:</strong> Use <strong>Feature Branch + STAGE</strong> only for architectural changes that can't be hidden behind flags (database schema, API contracts). Limit to one feature branch at a time.</p>
-            <p><strong>Keep:</strong> <strong>Batch Merge</strong> as the default workflow for regular sprint work (features completing in 1-2 weeks).</p>
-        </div>
-
-        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px; padding: 32px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); margin-top: 48px; text-align: center;">
-            <h2 style="margin: 0 0 16px 0; font-size: 24px;">📊 Business User Presentation</h2>
-            <p style="line-height: 1.8; margin: 0 0 24px 0; opacity: 0.95;">View the non-technical presentation designed for business stakeholders</p>
-            <a href="/agile/index.html" style="display: inline-block; padding: 12px 32px; background: white; color: #667eea; text-decoration: none; border-radius: 8px; font-weight: 600; transition: transform 0.2s;">View Presentation →</a>
+            <h3>1. Pick the release strategy by coupling &amp; team</h3>
+            <p><strong>Monorepo — Batch Release</strong> when a small platform team operates tightly-coupled services and you want atomic, drift-free changes. The coordination of a synced release window is the price of that atomicity.</p>
+            <p><strong>Polyrepo — Independent Release</strong> when services are decoupled and owned by separate teams, and per-service flow matters more than one atomic change. The backward-compatibility / version-matrix burden is the price of that autonomy.</p>
+            <h3>2. Then handle long-running features (in either)</h3>
+            <p><strong>Default to Feature Flags</strong> — continuous integration, no branch divergence, gradual rollout. This is the right tool for most long features.</p>
+            <p><strong>Use Feature Branch + STAGE</strong> only for architectural or breaking changes that can't be hidden behind a flag (database schema, API contracts). Limit to one feature branch at a time.</p>
         </div>
     </div>
 </body>

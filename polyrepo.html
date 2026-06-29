@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polyrepo — Independent Release</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 32px;
+        }
+        .header .back-link {
+            color: white;
+            text-decoration: none;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .header .back-link:hover {
+            opacity: 1;
+        }
+        .container {
+            max-width: 1432px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        #visualization {
+            display: block;
+            margin: 0 auto;
+        }
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 24px;
+            margin: 0 8px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background: #2196F3;
+            color: white;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        button:hover:not(:disabled) {
+            background: #1976D2;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* SVG styles */
+        .label {
+            font-size: 12px;
+            font-weight: 600;
+            fill: #333;
+        }
+        .label-small {
+            font-size: 10px;
+            fill: #555;
+        }
+        .week-label {
+            font-size: 14px;
+            font-weight: 600;
+            fill: #333;
+        }
+        .card {
+            fill: white;
+            stroke: #2196F3;
+            stroke-width: 2;
+        }
+        .commit {
+            fill: white;
+            stroke: #2196F3;
+            stroke-width: 3;
+        }
+        .deployment {
+            fill: #E8F5E9;
+            stroke: #4CAF50;
+            stroke-width: 2;
+        }
+        .deploy-text {
+            font-size: 11px;
+            font-weight: 600;
+            fill: #2E7D32;
+        }
+        .deploy-tasks {
+            font-size: 9px;
+            fill: #558B2F;
+        }
+        .arrow {
+            stroke: #333;
+            stroke-width: 2;
+            fill: none;
+        }
+        .arrow.animated {
+            stroke-dasharray: 5,5;
+            animation: dash 0.5s linear infinite;
+        }
+        @keyframes dash {
+            to { stroke-dashoffset: -10; }
+        }
+        .actor {
+            stroke: #333;
+            stroke-width: 2;
+            fill: none;
+        }
+        .actor-active {
+            stroke: #FF9800;
+            stroke-width: 3;
+        }
+        .actor-head-blink {
+            animation: blink 1s ease-in-out infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .context {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 32px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .context h2 {
+            color: #333;
+            margin: 0 0 16px 0;
+        }
+        .context h3 {
+            color: #555;
+            margin: 24px 0 12px 0;
+            font-size: 18px;
+        }
+        .context p, .context li {
+            color: #666;
+            line-height: 1.8;
+        }
+        .context ul {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Polyrepo — Independent Release</h1>
+        <a href="index.html" class="back-link">← Back to comparison</a>
+    </div>
+
+    <div class="container">
+        <svg id="visualization" width="1400" height="900"></svg>
+        <div class="controls">
+            <button id="startBtn">▶ Start Animation</button>
+            <button id="nextBtn">Next Step →</button>
+            <button id="resetBtn">↻ Reset</button>
+        </div>
+    </div>
+
+    <div class="context">
+        <h2>How Polyrepo Independent Release Works</h2>
+        <p>The structural alternative to the monorepo. Each service lives in its <strong>own repository</strong> with its <strong>own linear pipeline</strong> (DEV → QA → PROD). A service ships to production the moment <em>its own</em> feature passes UAT — there is no shared release train and no coordinated batch window.</p>
+
+        <h3>✅ Benefits</h3>
+        <ul>
+            <li><strong>Independent deployability:</strong> ship each service the moment its feature is ready</li>
+            <li><strong>Team autonomy:</strong> each team owns its repo, cadence, and release decision</li>
+            <li><strong>Failure isolation:</strong> one service failing UAT does not block the others</li>
+            <li><strong>Small blast radius:</strong> a deploy touches one service, not the whole estate</li>
+            <li><strong>Linear history per repo:</strong> no cherry-pick drift between environment branches</li>
+        </ul>
+
+        <h3>⚠️ The Cost</h3>
+        <ul>
+            <li><strong>Compatibility tax:</strong> cross-service contracts (APIs, events, schemas) must stay backward-compatible</li>
+            <li><strong>Version matrix:</strong> services sit at different versions in PROD at the same time — you must reason about which combinations are valid</li>
+            <li><strong>No atomic platform change:</strong> a cross-cutting change can't land everywhere in one move</li>
+            <li><strong>Integration shifts to contracts:</strong> you lean on contract/consumer-driven tests instead of one shared QA run</li>
+            <li><strong>Duplicated rails:</strong> each repo carries its own CI/CD and shared-pattern upkeep</li>
+        </ul>
+
+        <h3>🔄 Key Workflow Points</h3>
+        <ul>
+            <li><strong>Per-repo gates:</strong> each service promotes DEV → QA → PROD on its own schedule</li>
+            <li><strong>Ship-when-ready:</strong> readiness is judged per feature, per repo — not per sprint batch</li>
+            <li><strong>Backward compatibility:</strong> a new version must keep talking to the older versions still in PROD</li>
+            <li><strong>Version skew is normal:</strong> auth-svc v2 alongside web-ui v1 is an expected steady state</li>
+        </ul>
+
+        <h3>🎯 Best For</h3>
+        <ul>
+            <li>Decoupled services owned by separate teams</li>
+            <li>Larger orgs where per-service autonomy outweighs coordination cost</li>
+            <li>Services with stable, well-versioned contracts</li>
+        </ul>
+
+        <h3>⚡ When to Use the Monorepo Batch Alternative</h3>
+        <ul>
+            <li><strong>Small platform team</strong> (1–3 engineers) operating many services as one estate</li>
+            <li><strong>Tightly coupled services</strong> where cross-cutting changes are frequent</li>
+            <li><strong>Atomic platform changes</strong> matter more than per-service independence</li>
+        </ul>
+
+        <p style="margin-top:24px;"><strong>The trade-off in one line:</strong> your service coupling picks this, not your preference — batch is the price of atomic change; independent release is the price of autonomy.</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="polyrepo.js"></script>
+</body>
+</html>
